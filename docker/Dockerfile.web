@@ -1,0 +1,15 @@
+FROM node:20-alpine AS base
+WORKDIR /app
+
+COPY package.json package-lock.json turbo.json ./
+COPY apps/web/package.json apps/web/
+COPY packages/engine/package.json packages/engine/
+RUN npm ci
+
+COPY . .
+
+RUN npm run -w @chronoflip/engine build
+RUN npm run -w web build
+
+EXPOSE 3000
+CMD ["npm","run","-w","web","start"]
